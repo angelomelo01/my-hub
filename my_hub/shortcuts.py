@@ -11,10 +11,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-import collections_store
-from hub_icons import read_icon, respond_icon
-from shortcut_schedule import EASTERN
-from agent_api import ApiError, json_response, utc_string
+from . import collections_store
+from .hub_icons import read_icon, respond_icon
+from .shortcut_schedule import EASTERN
+from .agent_api import ApiError, json_response, utc_string
 
 LIMIT = 65536
 METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
@@ -65,7 +65,8 @@ def execute(record):
     except (ValueError, RecursionError):
         raise ApiError(400, "Invalid shortcut or JSON.") from None
     try:
-        worker = subprocess.run([sys.executable, str(Path(__file__).resolve())],
+        worker = subprocess.run([sys.executable, "-m", "my_hub.shortcuts"],
+                                cwd=Path(__file__).resolve().parent.parent,
                                 input=json.dumps(record), capture_output=True, text=True, timeout=15)
     except subprocess.TimeoutExpired:
         raise ApiError(504, "Request timed out after 15 seconds.") from None

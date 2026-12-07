@@ -1,8 +1,8 @@
 """Server-side Files folder access checks and per-portal-session unlock grants."""
 import time
 
-from agent_api import ApiError
-import password_store
+from .agent_api import ApiError
+from . import password_store
 
 
 class Access:

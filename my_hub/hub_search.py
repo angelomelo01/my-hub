@@ -3,11 +3,11 @@ import sqlite3
 from contextlib import closing
 from urllib.parse import parse_qs, quote
 
-import collections_store
-import file_store
-import file_protection
-import agent_api
-import page_store
+from . import collections_store
+from . import file_store
+from . import file_protection
+from . import agent_api
+from . import page_store
 
 LIMIT = 20
 

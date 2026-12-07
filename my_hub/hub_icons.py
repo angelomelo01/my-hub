@@ -3,7 +3,7 @@ import base64
 import io
 import json
 
-from agent_api import ApiError
+from .agent_api import ApiError
 
 MAX_ICON_BYTES = 512 * 1024
 MAX_ICON_REQUEST = 4 * ((MAX_ICON_BYTES + 2) // 3) + 128

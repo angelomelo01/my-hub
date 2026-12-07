@@ -11,8 +11,8 @@ from datetime import datetime, timezone
 from threading import Event, Thread
 from urllib.parse import urlsplit
 
-from hub_config import public_origin
-from agent_api import ApiError, due_occurrence, json_response, read_date, reminder_records, utc_string
+from .hub_config import public_origin
+from .agent_api import ApiError, due_occurrence, json_response, read_date, reminder_records, utc_string
 
 MAX_DEVICES = 20
 INTERVAL = 30

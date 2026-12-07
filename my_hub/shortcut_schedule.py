@@ -2,7 +2,7 @@
 import re
 from zoneinfo import ZoneInfo
 
-from agent_api import ApiError
+from .agent_api import ApiError
 
 EASTERN = ZoneInfo("America/New_York")
 LIMITS = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 7))

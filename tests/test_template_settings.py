@@ -11,8 +11,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from urllib.parse import urlencode
 
-import hub_config
-from server import Handler, initialize
+from my_hub import hub_config
+from my_hub.server import Handler, initialize
 
 
 class TemplateSettingsTests(unittest.TestCase):

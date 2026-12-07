@@ -7,9 +7,9 @@ from contextlib import closing
 from datetime import datetime, timezone
 from urllib.parse import unquote
 
-import collections_store
-import file_store
-from agent_api import ApiError, json_response, utc_string
+from . import collections_store
+from . import file_store
+from .agent_api import ApiError, json_response, utc_string
 
 
 COLLECTION = "agent-messages"

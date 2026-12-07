@@ -8,9 +8,9 @@ from decimal import Decimal
 from urllib.parse import parse_qsl
 from uuid import uuid4
 
-from hub_icons import read_icon, respond_icon
-from agent_api import ApiError, json_response, utc_string
-import shortcut_schedule
+from .hub_icons import read_icon, respond_icon
+from .agent_api import ApiError, json_response, utc_string
+from . import shortcut_schedule
 
 MAX_RECORD = 256 * 1024
 # JSON can use six bytes per captured byte when escaping control characters.

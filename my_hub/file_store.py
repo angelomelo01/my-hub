@@ -16,10 +16,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote
 from uuid import uuid4
 
-from hub_config import public_origin
-from agent_api import ApiError, json_response, utc_string
-import password_store
-import file_protection
+from .hub_config import public_origin
+from .agent_api import ApiError, json_response, utc_string
+from . import password_store
+from . import file_protection
 
 
 
@@ -344,7 +344,7 @@ def show_share_password(handler, token, name, failed=False):
     safe_name = html.escape(name, quote=True)
     safe_token = html.escape(token, quote=True)
     notice = '<p class="error" role="alert">That password did not match. Try again.</p>' if failed else ""
-    access_css = (Path(__file__).parent / "templates/access.css").read_text()
+    access_css = (Path(__file__).resolve().parent.parent / "web/templates/access.css").read_text(encoding="utf-8")
     document = f'''<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Open shared file</title>
 <style>{access_css}</style>

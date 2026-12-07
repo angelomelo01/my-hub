@@ -7,10 +7,10 @@ from contextlib import closing
 from datetime import datetime, timezone
 from threading import Event, Lock, Thread
 
-import collections_store
-import shortcut_schedule
-import shortcuts
-from agent_api import ApiError
+from . import collections_store
+from . import shortcut_schedule
+from . import shortcuts
+from .agent_api import ApiError
 
 LOG = logging.getLogger(__name__)
 

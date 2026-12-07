@@ -7,8 +7,8 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from file_store import OBJECT_ID
-from agent_api import ApiError, json_response, request_body, utc_string
+from .file_store import OBJECT_ID
+from .agent_api import ApiError, json_response, request_body, utc_string
 
 FIELDS = "id, title, url, description, tags, created_at, updated_at"
 ATTRIBUTES = ("title", "url", "description", "tags")

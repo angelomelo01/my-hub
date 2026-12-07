@@ -7,9 +7,9 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from hub_icons import read_icon, respond_icon
-from hub_config import public_origin
-from agent_api import ApiError, json_response
+from .hub_icons import read_icon, respond_icon
+from .hub_config import public_origin
+from .agent_api import ApiError, json_response
 
 SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?\Z")
 MAX_HTML_BYTES = 1024 * 1024

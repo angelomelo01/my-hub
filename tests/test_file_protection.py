@@ -12,8 +12,8 @@ from threading import Lock
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-import file_store
-from server import Handler
+from my_hub import file_store
+from my_hub.server import Handler
 
 
 class FileProtectionTests(unittest.TestCase):

@@ -6,11 +6,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-import collections_store
-import shortcut_schedule
-import shortcut_scheduler
-import shortcuts
-from agent_api import ApiError
+from my_hub import collections_store
+from my_hub import shortcut_schedule
+from my_hub import shortcut_scheduler
+from my_hub import shortcuts
+from my_hub.agent_api import ApiError
 
 
 class ShortcutScheduleTests(unittest.TestCase):

@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-import page_store
+from my_hub import page_store
 
 
 class PageGroupsTests(unittest.TestCase):

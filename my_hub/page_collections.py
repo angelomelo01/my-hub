@@ -5,10 +5,10 @@ import re
 import sqlite3
 from contextlib import closing
 
-import collections_store
-import file_store
-import agent_api
-import password_store
+from . import collections_store
+from . import file_store
+from . import agent_api
+from . import password_store
 
 ROUTE = re.compile(
     r"/internal/page-collections/([a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?)/"

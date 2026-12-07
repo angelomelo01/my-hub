@@ -9,8 +9,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-import collections_store
-from server import Handler
+from my_hub import collections_store
+from my_hub.server import Handler
 
 
 @unittest.skipUnless(find_spec('PIL'), 'Icon validation requires Pillow')

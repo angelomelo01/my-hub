@@ -2,7 +2,8 @@
 
 ## First run
 
-Use Linux with Git, Node.js 24 and npm, Python 3.11 or later, and OpenSSL.
+Use Git, Node.js 24 and npm, and Python 3.11 or later. Linux deployment also
+uses OpenSSL for the commands below. For Windows, see the local setup section.
 If your Linux distribution splits out time-zone data, install its `tzdata`
 package. On GitHub, use **Use this template** to create a repository of your
 own, then clone it. Replace `OWNER` below with your GitHub username or
@@ -21,12 +22,10 @@ Run `openssl rand -hex 24` and put the result after `MY_HUB_PASSWORD=` in
 `openssl rand -hex 32` and set `MY_HUB_AGENT_KEY` now or before connecting
 the agent. Keep the file private.
 
-From the repository root, start the two application processes together.
+From the repository root, start the two application processes together. The
+launcher loads the root `.env` automatically; exported variables take precedence.
 
 ```sh
-set -a
-. ./.env
-set +a
 npm start --prefix runtime
 ```
 
@@ -43,6 +42,32 @@ server with Ctrl+C.
 | `MY_HUB_DATABASE` | Absolute SQLite path. Default is `~/.local/share/my-hub/notes.sqlite3`. Related stores are created beside it. |
 | `MY_HUB_PORT` | Loopback port. Default is `8787`. |
 | `MY_HUB_PUBLIC_ORIGIN` | The browser-facing origin, such as `https://hub.example.com`. Defaults to the loopback URL. Used for share links, hosted-page requests, and Web Push. |
+| `MY_HUB_PYTHON` | Optional Python executable path. Defaults to `python3` on Linux and `python` on Windows. |
+
+## Run locally on Windows
+
+Install Node.js 24 and Python 3.11 or later, with Python on your PATH. From
+PowerShell in the repository root:
+
+```powershell
+npm ci --prefix runtime
+Copy-Item .env.example .env
+python -m pip install tzdata
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Put the generated password after `MY_HUB_PASSWORD=` in `.env`. Set
+`MY_HUB_PYTHON` to the absolute path of your Python executable if needed.
+Then run:
+
+```powershell
+npm start --prefix runtime
+```
+
+Open `http://127.0.0.1:8787` and sign in as `my-hub`. The launcher uses
+the Windows Python command, and templates are read as UTF-8. The `tzdata`
+package supplies the time zones needed for shortcut schedules. Keep the
+terminal open while using the hub; Ctrl+C stops it.
 
 For optional browser push alerts, use a virtual environment on the running
 host and restart the hub with it active.

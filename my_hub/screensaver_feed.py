@@ -5,9 +5,9 @@ from contextlib import closing
 from datetime import datetime, timezone
 from threading import Event, Thread
 
-import collections_store
-import agent_api
-import password_store
+from . import collections_store
+from . import agent_api
+from . import password_store
 
 
 def records(db, name):

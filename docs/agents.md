@@ -29,7 +29,7 @@ when agent access is configured. An installation with no agent key returns 503.
 | Read or write records | `/api/collections/{name}/records` |
 | Run a saved shortcut | `POST /api/shortcuts/{id}/run` |
 
-See the [API reference](api-docs.md) for write payloads, share and protection
+See the [API reference](../api-docs.md) for write payloads, share and protection
 rules, and credential requirements.
 
 ## Receive messages and send replies
@@ -65,5 +65,5 @@ display can read `GET /api/app-data/screensaver` with `X-App-Password`.
 Publish the display as self-contained HTML in **Pages**, and have it prompt
 for the app password at runtime. The feed includes the optional message,
 watchers, and panels, plus overdue reminders and upcoming items. See the
-[screensaver feed reference](api-docs.md#screensaver-feed) for the payload
+[screensaver feed reference](../api-docs.md#screensaver-feed) for the payload
 and the Collections records that populate it.

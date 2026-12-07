@@ -11,9 +11,9 @@ from unittest.mock import Mock, patch
 from urllib.parse import quote
 from uuid import uuid4
 
-import collections_store
-import file_store
-from server import Handler
+from my_hub import collections_store
+from my_hub import file_store
+from my_hub.server import Handler
 
 
 class AgentMessagesTests(unittest.TestCase):

@@ -22,7 +22,8 @@ if (!/^\d+$/.test(portValue) || publicPort < 1 || publicPort > 65535) {
 }
 
 const gatewayToken = randomBytes(32).toString('hex');
-const python = spawn('python3', [join(root, 'server.py'), '--database', database, '--port', '0'], {
+const pythonCommand = process.env.MY_HUB_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+const python = spawn(pythonCommand, [join(root, 'server.py'), '--database', database, '--port', '0'], {
   cwd: root,
   env: { ...process.env, MY_HUB_PORT: String(publicPort), MY_HUB_PAGE_GATEWAY_TOKEN: gatewayToken },
   stdio: ['ignore', 'pipe', 'inherit'],
