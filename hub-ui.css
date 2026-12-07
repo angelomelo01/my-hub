@@ -1,0 +1,174 @@
+/* Shared directory and settings surfaces. The workspace supplies theme colors. */
+.hub-ui {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --gutter: var(--space-4); --qt-radius: 8px; --qt-control: 44px;
+  --title: 650 28px/1.25 system-ui,sans-serif;
+  --heading: 650 18px/1.35 system-ui,sans-serif;
+  --label: 550 15px/1.4 system-ui,sans-serif;
+  --caption: 400 13px/1.45 system-ui,sans-serif;
+  --danger: light-dark(#a52638,#ffacb7);
+  margin: 0; background: var(--qt-surface); color: var(--qt-ink); font: 400 16px/1.5 system-ui,sans-serif;
+}
+.hub-ui *, .hub-ui *::before, .hub-ui *::after {box-sizing:border-box}
+.hub-ui [hidden] {display:none!important}
+[data-qt-theme="dark"] .hub-ui {--qt-line:#45515d; --qt-control-line:#65717c}
+.hub-ui main {width:min(100%,76rem);max-width:none;margin:auto;padding:var(--gutter) var(--gutter) var(--space-8)}
+.hub-ui main > header {display:flex;align-items:center;gap:var(--space-3);min-height:60px;padding:0 0 var(--space-4);margin:0 0 var(--space-6);border-bottom:1px solid var(--qt-line)}
+.hub-ui main > header button {margin-inline-start:auto}
+html .hub-ui main > header h1 {margin:0;font:var(--title);letter-spacing:-.035em;overflow-wrap:anywhere}
+.hub-ui main h2 {margin:0 0 var(--space-3);font:var(--heading);letter-spacing:-.02em}
+.hub-ui main :is(.app-title,.tool-name,.settings-row strong) {font:var(--label)}
+.hub-ui :is(.tool-desc,.app-description,.hint,small) {font:var(--caption);color:var(--qt-muted)}
+.hub-ui :is(main,dialog) :is(input:not([type=checkbox]),select,button,.hub-button) {min-height:44px}
+.hub-ui :is(input,select,textarea) {min-width:0;max-width:100%;font:inherit;color:inherit}
+.hub-ui :is(main,dialog) :is(button:not(.app-link,.card),.hub-button) {
+  display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:0 var(--space-3);border:1px solid var(--qt-control-line);
+  border-radius:var(--qt-radius);background:var(--qt-surface);color:var(--qt-ink);font:var(--label);text-decoration:none;cursor:pointer;
+}
+.hub-ui :is(main,dialog) button.primary {color:white;background:#0f766e;border-color:#0f766e}
+.hub-ui :is(main,dialog) button.primary:hover:not(:disabled) {background:#115e59}
+.hub-ui main button.danger {color:var(--danger)}
+.hub-ui button:disabled {opacity:.62;cursor:default}
+.hub-ui :focus-visible {outline:2px solid var(--qt-accent);outline-offset:2px}
+.hub-ui :is(.card-grid,#cards) {padding:0;margin:0;list-style:none;gap:var(--space-3)}
+.hub-ui .card-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.app-card {position:relative;min-width:0}
+.hub-ui :is(.app-link,.card,.recent a,.settings-panel section) {
+  border:1px solid var(--qt-line);border-radius:var(--qt-radius);background:var(--qt-rail);color:var(--qt-ink);
+}
+.hub-ui .app-link {width:100%;min-height:88px;padding:var(--space-4);text-align:start;text-decoration:none}
+.hub-ui .app-link {display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:var(--space-3);padding-right:52px;cursor:pointer}
+.hub-ui :is(.app-link,.card,.recent a):hover {background:var(--qt-hover);border-color:var(--qt-control-line)}
+.app-icon {position:relative;display:grid;place-items:center;width:40px;height:40px;overflow:hidden;border-radius:var(--qt-radius);background:var(--qt-selected);color:var(--qt-accent);font:var(--label)}
+.app-icon img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.app-icon svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.65}
+.app-copy {min-width:0}
+.app-title,.app-description {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.app-actions {position:absolute;top:50%;right:4px;transform:translateY(-50%)}
+.app-actions[open] {z-index:2}
+.app-actions summary {display:grid;place-items:center;width:44px;height:44px;color:var(--qt-muted);list-style:none;cursor:pointer;border-radius:var(--qt-radius);font:600 20px/1 system-ui}
+.app-actions summary::-webkit-details-marker {display:none}
+.app-actions summary:hover {background:var(--qt-hover)}
+.app-menu {z-index:20;position:absolute;right:0;min-width:160px;padding:var(--space-1);border:1px solid var(--qt-control-line);background:var(--qt-surface);border-radius:var(--qt-radius);box-shadow:0 4px 16px #0002}
+.hub-ui main .app-menu :is(button,a) {width:100%;display:flex;min-height:44px;align-items:center;justify-content:start;padding-inline:var(--space-3);border:0;background:transparent;color:inherit;text-decoration:none;font:var(--label)}
+.hub-ui main .app-menu button.danger {color:var(--danger)}
+.hub-ui main .app-menu :is(button,a):hover {background:var(--qt-hover)}
+.hub-ui main :is(#empty,#links-empty,#links-status,#status,.notice,#search-status) {margin:var(--space-3) 0;padding:var(--space-3);text-align:center;color:var(--qt-muted);font:var(--caption)}
+.hub-ui main :is([role=status],#links-status):empty {display:none}
+.hub-ui main :is(#status,#links-status,.notice):is(.error,[data-error]) {color:var(--danger);border-inline-start:2px solid currentColor}
+.hub-ui main :is(.recent,.home-updates,.category,.search) {margin-block:var(--space-6)}
+.hub-ui .tool {min-height:44px;padding:var(--space-2);align-items:center;gap:var(--space-1) var(--space-3)}
+.hub-ui .due a,.hub-ui #favorite-links a {display:inline-flex;align-items:center;min-height:44px}
+.hub-ui main .card {padding:var(--space-4)}
+.hub-ui main.settings-panel {max-width:56rem}
+.settings-panel section {padding:var(--space-4);margin:0 0 var(--space-4)}
+.settings-panel .hint {margin:0 0 var(--space-2)}
+.settings-panel section label,.settings-row {display:grid;gap:var(--space-2);padding-block:var(--space-2);align-items:center}
+.settings-panel section input {width:100%;padding:var(--space-2);border:1px solid var(--qt-control-line);border-radius:var(--qt-radius);background:var(--qt-surface)}
+.settings-panel section form {display:grid}
+.settings-panel section label + label {border-top:1px solid var(--qt-line)}
+.settings-panel section button {justify-self:end;margin-top:var(--space-2)}
+.settings-panel .settings-row {grid-template-columns:minmax(0,1fr) auto}
+.settings-row .hint {margin:var(--space-1) 0 0}
+@media(min-width:40rem) {
+  .hub-ui {--gutter:var(--space-8)}
+  .settings-panel section {padding:var(--space-6)}
+  .settings-panel section label {grid-template-columns:1fr 1fr;gap:var(--space-4)}
+}
+@media(max-width:48rem) {
+  .hub-ui :is(input:not([type=checkbox]),select,textarea) {font-size:16px}
+  .hub-ui label.check {display:flex;align-items:center;gap:var(--space-2);min-height:44px}
+}
+.hub-ui main form label:not(.check), .hub-ui main form label:not(.check) > :is(input,textarea,select) {min-width:0}
+.hub-ui main form:not(.settings-panel form) label:not(.check) {display:grid;gap:var(--space-1)}
+.hub-ui main :is(input:not([type=checkbox]),select,textarea) {border:1px solid var(--qt-control-line);border-radius:var(--qt-radius);background:var(--qt-surface);padding:var(--space-2);color:var(--qt-ink)}
+.hub-ui .actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2)}
+.hub-ui main #tool-search {padding-left:var(--space-8)}
+.hub-ui .search-controls .icon {top:50%;transform:translateY(-50%)}
+.hub-ui .tool-desc {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Task lists and the file browser keep the title and the main action visible. */
+.hub-ui.reminders-view main {max-width:58rem}
+.hub-ui :is(.task-form,.fields) + h2,.hub-ui :is(#completed,#todo-done) {margin-block-start:var(--space-6)}
+.hub-ui :is(#open,#done,#open-list,#done-list) > li {
+  grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:var(--space-2);padding-block:var(--space-2)
+}
+.hub-ui label.completion-target {display:grid;place-items:center;width:44px;min-height:44px;margin:0;cursor:pointer}
+.hub-ui label.completion-target input {width:18px;height:18px;margin:0;accent-color:#0f766e}
+.hub-ui .row-menu {position:relative;top:auto;right:auto;transform:none}
+.hub-ui main :is(#todo-empty,#todo-status,#files > .secondary) {padding:var(--space-3);text-align:center;color:var(--qt-muted);font:var(--caption)}
+.hub-ui #todo-status.error {color:var(--danger)}
+.hub-ui .file-tools {display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap;margin-bottom:var(--space-3)}
+.hub-ui .file-tools #usage {margin-right:auto;font:var(--caption)}
+.hub-ui .file-link,.hub-ui .folder-link,.hub-ui .folder-toggle {min-height:44px}
+.hub-ui #files .file-link .secondary {display:block;font:var(--caption)}
+.hub-ui #files > .secondary {display:table-row}
+.hub-ui dialog {max-height:90dvh;overflow:auto;background:var(--qt-surface);color:var(--qt-ink);border:1px solid var(--qt-control-line);border-radius:var(--qt-radius)}
+.hub-ui dialog :is(button.primary,#manage-save,#save-share) {background:#0f766e;color:white}
+.hub-ui dialog :is(#manage-delete,#revoke-share) {color:var(--danger)}
+.hub-ui .share-dialog-actions,.hub-ui .manage-actions {flex-wrap:wrap;gap:var(--space-2)}
+.hub-ui.api-docs-view main {max-width:62rem}
+.api-docs-view #reference h1 {font:var(--title);border-bottom:1px solid var(--qt-line);padding-bottom:var(--space-4)}
+.api-docs-view #reference h2 {margin-top:var(--space-6)}
+.api-docs-view #reference table {display:block;overflow-x:auto;max-width:100%}
+.api-docs-view #reference th {background:var(--qt-rail)}
+.api-docs-view #reference pre {border-radius:var(--qt-radius);font-size:14px}
+
+.hub-ui.files-view main {width:100%;max-width:none;margin:0}
+
+/* Shared workspace rhythm and interaction states. */
+.hub-ui {--caption:400 14px/1.5 system-ui,sans-serif}
+.hub-ui main {padding-block:32px 64px}
+.hub-ui main > header {flex-wrap:wrap;min-height:56px;margin-bottom:24px;padding-bottom:24px}
+.hub-ui main > header h1 {overflow-wrap:anywhere}
+.hub-ui :is(button,a,input,select,textarea,summary) {transition:background-color .15s,border-color .15s,box-shadow .15s}
+.hub-ui :is(main,dialog) button:not(.primary,.danger,.app-link,.card):hover:not(:disabled) {background:var(--qt-hover)}
+.hub-ui :is(input,textarea)::placeholder {color:var(--qt-muted);opacity:.85}
+.hub-ui :is(input,textarea,select):focus-visible {outline:2px solid var(--qt-accent);outline-offset:2px}
+.hub-ui :is(main,dialog) label:not(.check,.completion-target,.file-select) {font-size:14px;font-weight:550;gap:6px;color:var(--qt-ink)}
+.hub-ui :is(main,dialog) input:not([type=checkbox],[type=radio]),.hub-ui textarea,.hub-ui select {font-weight:400;font-size:16px}
+.hub-ui :is(main,dialog) select {appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23788898' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.hub-ui :is(.task-form,.fields) {gap:16px;padding-bottom:24px}
+.hub-ui :is(.link-form,#page-form) {max-width:48rem}
+.hub-ui .task-form textarea {min-height:80px}
+.hub-ui :is(.task-form,.link-form,#page-form) .actions {justify-content:flex-end}
+.hub-ui :is(#open,#done,#open-list,#done-list) > li {padding-block:12px;min-height:68px}
+.hub-ui :is(time,.repeat-meta) {font-size:14px}
+.hub-ui .notification-controls {margin-top:32px;padding-top:20px;border-top:1px solid var(--qt-line)}
+.hub-ui .app-actions > summary {width:44px;min-height:44px;border-radius:8px}
+.hub-ui .app-actions[open] {z-index:25}
+.hub-ui .app-menu {top:calc(100% + 4px);min-width:180px;border-radius:10px;padding:6px;box-shadow:0 8px 28px #10243a1f}
+.hub-ui .app-menu :is(a,button) {border-radius:6px}
+.hub-ui :is(.app-link,.recent a) {background:var(--qt-surface);border-color:var(--qt-line)}
+.hub-ui .app-link {min-height:100px}
+.hub-ui .app-icon {background:var(--qt-selected);color:var(--qt-accent)}
+.hub-ui .app-description {margin-top:4px}
+.hub-ui main :is(#empty,#links-empty,#todo-empty) {padding:32px 16px;border:1px dashed var(--qt-line);border-radius:8px;background:var(--qt-rail)}
+.hub-ui dialog {box-shadow:0 24px 80px #10243a33;border-radius:12px;padding:24px}
+.hub-ui dialog::backdrop {background:#10203480}
+.hub-ui dialog h2 {font-size:20px;line-height:1.3;letter-spacing:-.02em}
+.hub-ui :is(.manage-actions,.share-dialog-actions) {margin-top:20px;gap:8px}
+.hub-ui .settings-panel section {background:var(--qt-surface);padding:24px;margin-bottom:24px}
+.hub-ui#top .intro {border:0;margin-bottom:0;padding-bottom:0}
+.hub-ui#top .intro > svg {display:none}
+.hub-ui#top .search {margin-top:20px;margin-bottom:32px;max-width:48rem}
+.hub-ui#top .category {margin-top:32px}
+.hub-ui#top .category h2 {margin-bottom:12px;font-size:18px}
+.hub-ui#top .tool {min-height:64px;padding:12px 8px;column-gap:16px}
+.hub-ui#top .tool-name {font-weight:550}
+.hub-ui#top .recent a {min-height:64px;padding:12px}
+@media(max-width:48rem) {
+  .hub-ui main {padding:24px 16px 64px}
+  .hub-ui main > header {gap:12px;padding-bottom:20px;margin-bottom:20px}
+  .hub-ui main > header h1 {font-size:26px}
+  .hub-ui dialog {padding:20px;max-height:calc(100dvh - 32px)}
+  .hub-ui .settings-panel section {padding:16px}
+  .hub-ui#top .tool {grid-template-columns:24px minmax(0,1fr)}
+  .hub-ui#top .tool-desc {grid-column:2;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .hub-ui :is(button,a,input,select,textarea,summary) {transition:none}
+}
+
+.hub-ui#top #search-status {text-align:left;padding:0;margin:8px 0}
+.hub-ui#top .recent ul {grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}

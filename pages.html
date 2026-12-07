@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pages</title>
+  <script src="workspace.js" defer></script>
+  <script src="pages.js" defer></script>
+  <style>
+    #page-form {display:grid;gap:var(--space-3);margin-bottom:var(--space-6)}
+    #page-form .fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--space-3)}
+    #page-form textarea {min-height:220px;resize:vertical}
+    #page-form .actions {justify-content:flex-end}
+    .file-hint {margin:0;color:var(--qt-muted);font:var(--caption)}
+    #favorite-links {display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-6)}
+    #favorite-links a {gap:var(--space-2);max-width:100%;padding:var(--space-1) var(--space-3);border:1px solid var(--qt-line);border-radius:var(--qt-radius);color:inherit;text-decoration:none}
+    #favorite-links strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .page-group-entry {min-width:0;list-style:none}
+    .page-group-entry:has(> details[open]) {grid-column:1/-1}
+    .page-group > summary {list-style:none;cursor:pointer;position:relative}
+    .page-group > summary::-webkit-details-marker {display:none}
+    .page-group > summary::after {content:'+';position:absolute;right:20px;font-size:22px;color:var(--qt-muted)}
+    .page-group[open] > summary::after {content:'−'}
+    .page-group .group-icon svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
+    #pages-list .page-group > .card-grid {margin:12px 0 8px;padding:0 0 0 16px;border-left:2px solid var(--qt-line)}
+    #group-dialog {width:min(440px,calc(100% - 24px))}
+    #group-form,#group-form label {display:grid;gap:12px}
+    #group-form input {width:100%;padding:8px 12px;border:1px solid var(--qt-control-line);border-radius:var(--qt-radius);background:var(--qt-surface);color:var(--qt-ink)}
+    #group-page-name {overflow-wrap:anywhere;color:var(--qt-muted)}
+    #group-error {color:var(--danger);margin:0}
+    #group-error:empty {display:none}
+    #group-form .actions {display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  </style>
+<link rel="stylesheet" href="/hub-ui.css">
+</head>
+<body class="hub-ui" data-hub-list>
+  <main>
+    <header><h1>Pages</h1><button class="primary" id="new-page" type="button">New page</button></header>
+    <p id="status" role="status">Loading pages…</p>
+    <form id="page-form" hidden>
+      <div class="fields">
+        <label>Slug <input id="page-slug" required maxlength="48" pattern="[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?" placeholder="weekly-report" autocapitalize="none" spellcheck="false"></label>
+        <label>Title <input id="page-title-input" required maxlength="160" placeholder="Weekly report"></label>
+      </div>
+      <label>Group (optional) <input id="page-group" list="page-groups" maxlength="80" placeholder="Choose or name a group" autocomplete="off"></label>
+      <label>HTML file <input id="html-file" type="file" accept=".html,.htm,text/html"></label>
+      <p class="file-hint">Choose a single self-contained HTML file or paste its contents below. Maximum size 1 MiB.</p>
+      <label>HTML <textarea id="page-html" spellcheck="false" required placeholder="<!doctype html>…"></textarea></label>
+      <div class="actions"><button id="cancel-page" type="button" hidden>Cancel replace</button><button class="primary" id="save-page" type="submit">Save page</button></div>
+    </form>
+    <section id="favorites" hidden><h2>Favorites</h2><div id="favorite-links"></div></section>
+    <p id="empty" hidden>No pages published yet.</p>
+    <ul class="card-grid" id="pages-list" aria-label="Published pages"></ul>
+  </main>
+  <datalist id="page-groups"></datalist>
+  <dialog id="group-dialog" aria-labelledby="group-heading">
+    <h2 id="group-heading">Move to group</h2>
+    <p id="group-page-name"></p>
+    <form id="group-form">
+      <label>Group <input id="group-name" list="page-groups" maxlength="80" placeholder="Choose or name a group" autocomplete="off"></label>
+      <p class="file-hint">Choose an existing group or enter a new name. Leave blank to keep this page ungrouped.</p>
+      <p id="group-error" role="status"></p>
+      <div class="actions"><button id="cancel-group" type="button">Cancel</button><button class="primary" id="save-group" type="submit">Save</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

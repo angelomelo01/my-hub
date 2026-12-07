@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Links</title>
+  <script src="workspace.js" defer></script>
+  <script src="links.js" defer></script>
+  <style>
+    #links-controls {min-width:0;margin:0;padding:0;border:0}
+    .link-form {display:grid;max-width:36rem;gap:var(--space-3);margin-bottom:var(--space-6)}
+    .link-form textarea {resize:vertical}
+  </style>
+<link rel="stylesheet" href="/hub-ui.css">
+</head>
+<body class="hub-ui">
+  <main>
+    <header class="apps-heading">
+      <h1>Links</h1>
+      <button class="primary" id="add-link" type="button" aria-controls="links-form" aria-expanded="false" disabled>Add link</button>
+    </header>
+    <p id="links-status" role="status">Loading saved links…</p>
+    <fieldset id="links-controls" disabled>
+      <form id="links-form" class="link-form" hidden>
+        <label>Title <input id="link-title" maxlength="160" required></label>
+        <label>Shared URL <input id="link-url" type="url" required placeholder="https://…"></label>
+        <label>Description <textarea id="link-description" rows="2" maxlength="500"></textarea></label>
+        <label>Tags <textarea id="link-tags" rows="2" placeholder="One tag per line"></textarea></label>
+        <div class="actions">
+          <button class="primary" id="save-link" type="submit">Add link</button>
+          <button id="cancel-link" type="button">Cancel</button>
+        </div>
+      </form>
+      <p id="links-empty" hidden>No links saved yet.</p>
+      <ul class="card-grid" id="link-list" aria-label="Saved links"></ul>
+    </fieldset>
+  </main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings</title>
+  <script src="workspace.js" defer></script>
+<link rel="stylesheet" href="/hub-ui.css">
+</head>
+<body class="hub-ui">
+  <main class="settings-panel">
+    <header><h1>Settings</h1></header>
+    <p class="notice {{notice_error}}" role="status" {{notice_hidden}}>{{message}}</p>
+    <section>
+      <h2>Hub name</h2>
+      <form action="/internal/settings/name" method="post">
+        <input type="hidden" name="csrf" value="{{csrf}}">
+        <label>Display name <input name="name" value="{{hub_name}}" maxlength="80"></label>
+        <p class="hint">Clear the field to restore My Hub.</p>
+        <button class="primary" type="submit">Save hub name</button>
+      </form>
+    </section>
+    <section>
+      <h2>Account</h2>
+      <p class="hint">Changing your password signs out other sessions.</p>
+      <form action="/internal/settings/password" method="post" autocomplete="on">
+        <input type="hidden" name="csrf" value="{{csrf}}">
+        <input type="hidden" name="username" value="my-hub" autocomplete="username">
+        <label>Current password <input type="password" name="current" autocomplete="current-password" required></label>
+        <label>New password <input type="password" name="new" autocomplete="new-password" required></label>
+        <label>Confirm new password <input type="password" name="confirmation" autocomplete="new-password" required></label>
+        <button class="primary" type="submit">Change password</button>
+      </form>
+    </section>
+    <section>
+      <h2>App passwords</h2>
+      <form action="/internal/settings/app-password" method="post" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{csrf}}">
+        <label>App ID <input name="appId" pattern="[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?" maxlength="48" required autocapitalize="none" spellcheck="false" placeholder="workout-tracker"></label>
+        <label>App password <input type="password" name="password" autocomplete="new-password" required></label>
+        <button class="primary" type="submit">Save app password</button>
+      </form>
+    </section>
+    <section><h2>API</h2>
+      <div class="settings-row"><div><strong>API documentation</strong><p class="hint">Endpoints, request fields, and examples.</p></div>
+      <a class="hub-button" href="/api-docs.html">Open</a></div>
+    </section>
+    <form action="/sign-out" method="post"><button class="danger" type="submit">Sign out</button></form>
+  </main>
+</body>
+</html>

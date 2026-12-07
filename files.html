@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Files</title>
+  <script src="workspace.js" defer></script>
+  <script src="files.js" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--qt-ink, #1e293b); background: var(--qt-surface, #fff); font: 13px/1.5 system-ui, sans-serif; }
+    .files-layout { display: grid; grid-template-columns: 192px minmax(0, 1fr); height: var(--qt-height, 100dvh); min-height: 0; overflow: hidden; }
+    main { width: 100%; max-width: none; min-width: 0; min-height: 0; margin: 0; padding: 20px 20px 40px; overflow-y: auto; }
+    main > header { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--qt-line, #dce3e8); }
+    h1 { margin: 0 auto 0 0; font-size: 20px; font-weight: 650; }
+    button { min-height: var(--qt-control, 32px); display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font: inherit; color: inherit; background: transparent; border: 0; border-radius: var(--qt-radius, 4px); cursor: pointer; }
+    button:hover { background: var(--qt-hover, #edf2f4); }
+    button:disabled { opacity: .65; cursor: default; }
+    #upload { background: var(--qt-accent-solid, #0f766e); color: white; }
+    #upload:not(:disabled):hover { background: var(--qt-accent-solid-hover, #115e59); }
+    .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    .file-select { display:grid; place-items:center; width:44px; height:44px; cursor:pointer; }
+    .file-select input { width:18px; height:18px; accent-color:#0f766e; }
+    .file-link:hover strong { text-decoration: underline; color: var(--qt-accent, #0f766e); }
+    .file-size, .file-date { white-space:nowrap; }
+    .secondary, #status { color: var(--qt-muted, #526172); }
+    #status { margin: 8px 0; overflow-wrap: anywhere; }
+    #status:empty { display: none; }
+    .selection-bar {display:flex;align-items:center;gap:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--qt-line);border-radius:var(--qt-radius);background:var(--qt-rail)}
+    .selection-bar[hidden] {display:none}
+    .menu-link {display:flex;align-items:center;min-height:44px;padding:0 12px;color:inherit;text-decoration:none}
+    .file-info {display:grid;grid-template-columns:minmax(5rem,auto) minmax(0,1fr);gap:8px 16px;margin:0}
+    .file-info dt {color:var(--qt-muted)} .file-info dd {margin:0;overflow-wrap:anywhere}
+    #status[data-error] { color: light-dark(#9f2440, #ffb3c4); }
+    .folder-sidebar { background: var(--qt-rail, #f7f9fa); border-inline-end: 1px solid var(--qt-line, #dce3e8); min-width: 0; padding: 8px; }
+    .folder-sidebar header { justify-content: space-between; padding-bottom: 4px; }
+    .folder-sidebar h2 { margin: 0; padding-inline-start: 6px; font-size: 13px; }
+    .folder-sidebar ul { padding-inline-start: 8px; }
+    .folder-sidebar > ul { padding: 4px 0 0; }
+    #usage { margin: auto 6px 0; padding: 10px 0 2px; border-top: 1px solid var(--qt-line, #dce3e8); }
+    .folder-sidebar li { display: block; min-height: 0; border: 0; padding: 0; }
+    .folder-link { width: 100%; min-width: 0; text-align: start; }
+    .folder-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .folder-link[aria-current] { background: var(--qt-selected, #e6f4f1); color: var(--qt-accent, #0f766e); }
+    .folder-toggle { display: none; }
+    main h1 { min-width: 0; overflow-wrap: anywhere; }
+    #tag-filter { min-width: 0; max-width: 140px; }
+    select, input[type="text"], textarea { font: inherit; color: inherit; background: var(--qt-surface, #fff); border: 1px solid var(--qt-line, #dce3e8); border-radius: var(--qt-radius, 4px); padding: 4px 8px; min-height: 32px; }
+    .file-tags { color: var(--qt-accent, #0f766e); overflow-wrap:anywhere; }
+    .folder-sidebar { display:flex; flex-direction:column; min-height:0; }
+    .file-tools { display:flex; align-items:center; gap:8px; margin:0 0 12px; padding-bottom:12px; border-bottom:1px solid var(--qt-line, #dce3e8); }
+    .file-tools > * { margin:0; }
+    .file-tools #tag-filter { margin-left:auto; }
+    #manage-dialog { width: min(440px, calc(100% - 24px)); padding: 12px; }
+    #manage-fields { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
+    #manage-fields label { display: grid; gap: 4px; min-width: 0; }
+    #manage-title { margin: 0 0 12px; font-size: 16px; }
+    #manage-error { margin: 0; color: light-dark(#9f2440, #ffb3c4); }
+    #manage-error:empty { display: none; }
+    .manage-actions { display: flex; justify-content: flex-end; gap: 4px; }
+    #manage-save { color: var(--qt-accent, #0f766e); font-weight: 650; }
+    #share-dialog { width: min(460px, calc(100% - 24px)); padding: 14px; border: 1px solid var(--qt-line, #dce3e8); border-radius: 6px; color: inherit; background: var(--qt-surface, #fff); }
+    #share-dialog::backdrop { background: #11182780; }
+    #share-dialog h2 { margin: 0 0 4px; font-size: 16px; }
+    #share-dialog p { color: var(--qt-muted, #526172); }
+    #share-dialog label { display: grid; gap: 4px; color: var(--qt-muted, #526172); }
+    #share-dialog input { width: 100%; min-height: 34px; padding: 4px 8px; border: 1px solid var(--qt-control-line, #bcc9d0); border-radius: var(--qt-radius, 4px); color: var(--qt-ink, #1e293b); background: var(--qt-surface, #fff); }
+    #share-url-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+    #share-url { min-width: 0; }
+    #share-error { min-height: 20px; margin: 6px 0; overflow-wrap: anywhere; }
+    #share-error[data-error] { color: light-dark(#9f2440, #ffb3c4); }
+    .share-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+    dialog { width: min(850px, calc(100% - 24px)); max-height: min(85dvh, 900px); padding: 0; overflow: auto; border: 1px solid var(--qt-line, #dce3e8); border-radius: 6px; color: inherit; background: var(--qt-surface, #fff); }
+    dialog::backdrop { background: #11182780; }
+    #paste-dialog {width:min(460px,calc(100% - 24px));padding:20px}
+    #paste-dialog h2 {margin:0;font-size:18px}
+    #paste-help {color:var(--qt-muted)}
+    #paste-target {width:100%;padding:8px 12px;font:16px/1.5 system-ui,sans-serif;color:inherit;background:var(--qt-surface);border:1px solid var(--qt-control-line);border-radius:var(--qt-radius)}
+    #paste-dialog form {display:flex;justify-content:flex-end;margin-top:12px}
+    #paste-dialog button {min-height:44px}
+    .preview-bar { position: sticky; top: 0; z-index: 1; padding: 8px 12px; background: var(--qt-surface, #fff); }
+    .preview-bar h2 { flex: 1 1 140px; min-width: 0; margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+    #preview-download { color: var(--qt-accent, #0f766e); padding: 6px 8px; }
+    #preview-status { margin: 8px 12px; color: var(--qt-muted, #526172); overflow-wrap: anywhere; }
+    #preview-status:empty { display: none; }
+    #preview-body { padding: 12px; min-width: 0; }
+    #preview-body:empty { display: none; }
+    #preview-body :is(canvas, img, video, audio) { display: block; max-width: 100%; margin-inline: auto; }
+    #preview-body canvas { height: auto; }
+    #preview-body video { max-height: 60dvh; }
+    .text-preview, .markdown-preview { margin: 0; overflow-wrap: anywhere; }
+    .csv-preview { max-width: 100%; overflow: auto; }
+    .csv-preview table { width: max-content; min-width: 100%; border-collapse: collapse; text-align: start; }
+    .csv-preview :is(th, td) { max-width: 24rem; padding: 6px 10px; border: 1px solid var(--qt-line); text-align: start; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .csv-preview th { background: var(--qt-rail); }
+    .text-preview { white-space: pre-wrap; font: 12px/1.6 ui-monospace, monospace; }
+    .markdown-preview > :first-child { margin-top: 0; }
+    .markdown-preview img { display: block; max-width: 100%; height: auto; }
+    .markdown-preview :is(pre, table) { max-width: 100%; overflow: auto; }
+    .markdown-preview table { display: block; border-collapse: collapse; }
+    .markdown-preview :is(td, th) { padding: 4px 8px; border: 1px solid var(--qt-line, #dce3e8); }
+    .markdown-preview pre { padding: 8px; background: var(--qt-rail, #f7f9fa); }
+    #pdf-controls { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--qt-line, #dce3e8); }
+    @media (max-width: 48rem) {
+      .files-layout { display: block; height: var(--qt-height, calc(100dvh - 48px)); overflow: auto; }
+      .folder-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--qt-line, #dce3e8); }
+      .folder-sidebar h2 { display: none; }
+      .folder-toggle { display: inline-flex; }
+      #folders { max-height: 30dvh; overflow: auto; }
+      #folders:not(.expanded) { display: none; }
+    }
+    @media (hover:hover) and (pointer:fine) {
+      .file-select {opacity:0}
+    }
+    @media (max-width:48rem) {
+      main {padding:12px 12px 32px;overflow:visible}
+      .file-actions {flex-wrap:wrap;justify-content:flex-end;gap:0}
+    }
+    .hub-ui.files-view .files-table { width:100%; table-layout:fixed; border-collapse:collapse; border:0; border-radius:0; }
+    .files-table .date-column { width:200px; }
+    .files-table .size-column { width:90px; }
+    .files-table .tags-column { width:150px; }
+    .files-table .actions-column { width:36px; }
+    .files-table :is(th,td) { height:36px; padding:0 8px; text-align:left; border-bottom:1px solid var(--qt-line); }
+    .files-table th { color:var(--qt-muted); font-size:12px; font-weight:500; }
+    .files-table th:first-child { padding-left:56px; }
+    .files-table td:first-child { position:relative; padding-left:32px; }
+    .files-table tbody tr:hover { background:var(--qt-hover); }
+    .hub-ui.files-view #files .file-link { display:inline-flex; justify-content:flex-start; align-items:center; gap:8px; width:auto; max-width:100%; min-width:0; min-height:34px; padding:0; border:0; border-radius:2px; background:transparent; text-align:left; font:400 14px/1.5 system-ui,sans-serif; }
+    .hub-ui.files-view #files .file-link:focus-visible { outline:2px solid var(--qt-accent); outline-offset:1px; }
+    .hub-ui.files-view #files .file-name { font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .files-table .file-tags { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--qt-muted); }
+    .files-table .file-select { position:absolute; left:0; top:0; width:28px; height:36px; }
+    .files-table .file-select input { width:14px; height:14px; }
+    .files-table tr:hover .file-select,.files-table tr:focus-within .file-select, .files-table .file-select:has(:checked) { opacity:1; }
+    .files-table .row-menu summary { width:28px; height:34px; }
+    .files-table .secondary { font-size:13px; }
+    .folder-sidebar > #folders { overflow:auto; min-height:0; }
+    .folder-sidebar header { display:flex; align-items:center; }
+    .hub-ui.files-view .file-tools h1 { margin-right:auto; }
+
+    /* Files uses the same shell and controls, with responsive table columns. */
+    .hub-ui.files-view .files-layout {grid-template-columns:208px minmax(0,1fr)}
+    .hub-ui.files-view .folder-sidebar {background:var(--qt-surface);padding:20px 12px;gap:12px}
+    .hub-ui.files-view .folder-sidebar header {gap:8px;flex-wrap:wrap}
+    .hub-ui.files-view .folder-sidebar h2 {font-size:16px;padding:0;margin-right:auto}
+    .hub-ui.files-view #new-folder {color:var(--qt-accent);font-size:14px;padding:0 8px;border:0}
+    .hub-ui.files-view .folder-link {min-height:44px;padding:0 12px;gap:10px;font-size:15px}
+    .hub-ui.files-view .folder-link[aria-current] {font-weight:600}
+    .hub-ui.files-view .folder-link span {white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding-block:8px}
+    .hub-ui.files-view main {padding:32px;overflow:auto}
+    .hub-ui.files-view main > .files-heading {align-items:flex-start;border:0;margin:0 0 28px;padding:0}
+    .hub-ui.files-view .files-heading h1 {font-size:28px;line-height:1.25;margin:0}
+    .files-heading .upload-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+    .hub-ui.files-view #folder-title {margin:8px 0 0;color:var(--qt-muted);font-size:16px;overflow-wrap:anywhere}
+    .hub-ui.files-view .file-tools {border:0;padding:0;margin-bottom:24px;gap:12px}
+    .hub-ui.files-view .file-tools #tag-filter {margin-left:0;max-width:200px;min-width:140px}
+    .hub-ui.files-view .files-table {min-width:0}
+    .hub-ui.files-view .files-table :is(th,td) {height:56px;padding:8px;font-size:14px}
+    .hub-ui.files-view .files-table th {font-weight:600}
+    .hub-ui.files-view .files-table th:first-child {padding-left:56px}
+    .hub-ui.files-view .files-table td:first-child {padding-left:44px}
+    .hub-ui.files-view #files .file-link {min-height:44px;font-size:16px;gap:10px}
+    .hub-ui.files-view .files-table .date-column {width:180px}
+    .hub-ui.files-view .files-table .size-column {width:85px}
+    .hub-ui.files-view .files-table .tags-column {width:110px}
+    .hub-ui.files-view .files-table .actions-column {width:52px}
+    .hub-ui.files-view .files-table .file-select {top:50%;transform:translateY(-50%);height:44px;width:44px;opacity:1}
+    .hub-ui.files-view .files-table .file-select input {width:16px;height:16px}
+    .hub-ui.files-view .files-table .row-menu summary {width:44px;height:44px}
+    .hub-ui.files-view .files-table .secondary {font-size:14px}
+    .hub-ui.files-view .file-empty td {height:120px;text-align:center;padding:24px!important}
+    .hub-ui.files-view #status {padding:8px 0;text-align:left;margin:0 0 16px}
+    .hub-ui.files-view .storage {margin-top:auto;border-top:1px solid var(--qt-line);padding:16px 4px 0;font-size:14px}
+    .hub-ui.files-view .storage label {display:block;margin-bottom:8px;font-weight:600}
+    .hub-ui.files-view .storage meter {width:100%;height:8px;display:block;appearance:none;border:0;border-radius:4px;background:var(--qt-line)}
+    .storage meter::-webkit-meter-bar {background:var(--qt-line);border:0;height:8px;border-radius:4px}
+    .storage meter::-webkit-meter-optimum-value {background:var(--qt-accent-solid);border-radius:4px}
+    .storage meter::-moz-meter-bar {background:var(--qt-accent-solid)}
+    .hub-ui.files-view #usage {border:0;padding:0;margin:8px 0 0;font-size:13px}
+    .hub-ui.files-view #manage-dialog,.hub-ui.files-view #share-dialog {padding:24px}
+    .hub-ui.files-view #manage-fields {gap:16px}
+    .hub-ui.files-view #file-preview {padding:0}
+    .hub-ui.files-view .preview-bar {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 20px;border-bottom:1px solid var(--qt-line)}
+    .hub-ui.files-view .preview-bar h2 {font-size:18px;margin:0}
+    .hub-ui.files-view #preview-body {padding:24px}
+    @media(max-width:1100px) {
+      .hub-ui.files-view .files-table :is(.tags-column,th:nth-child(4),td:nth-child(4),.date-column,th:nth-child(2),td:nth-child(2)) {display:none}
+    }
+    @media(max-width:48rem) {
+      .hub-ui.files-view .files-layout {display:block;height:var(--qt-height);overflow:auto}
+      .hub-ui.files-view .folder-sidebar {padding:8px 16px;gap:0}
+      .hub-ui.files-view .folder-sidebar header {flex-wrap:nowrap}
+      .hub-ui.files-view .folder-sidebar .storage {display:none}
+      .hub-ui.files-view .folder-sidebar h2 {display:none}
+      .hub-ui.files-view #new-folder {margin-left:auto}
+      .hub-ui.files-view main {padding:24px 16px 64px;overflow:visible}
+      .hub-ui.files-view .files-heading {gap:8px}
+      .hub-ui.files-view .files-heading > :first-child {flex:1;min-width:0}
+      .hub-ui.files-view .upload-actions button {min-height:44px;font-size:14px}
+      .hub-ui.files-view main > .files-heading h1 {font-size:26px}
+      .hub-ui.files-view #folder-title {font-size:14px}
+      .hub-ui.files-view #upload {padding:0 12px;font-size:14px}
+      .hub-ui.files-view .files-table :is(.date-column,th:nth-child(2),td:nth-child(2)) {display:none}
+      .hub-ui.files-view .files-table .size-column {width:66px}
+      .hub-ui.files-view .files-table .actions-column {width:44px}
+      .hub-ui.files-view .files-table :is(th,td) {padding-inline:4px}
+      .hub-ui.files-view #files .file-link {font-size:14px;gap:6px}
+      .hub-ui.files-view .files-table td:first-child {padding-left:36px}
+      .hub-ui.files-view .files-table .file-select {width:36px}
+      .hub-ui.files-view .files-table th:first-child {padding-left:36px}
+      .hub-ui.files-view .files-table .secondary {font-size:13px}
+      .hub-ui.files-view .file-icon {display:none}
+      .hub-ui.files-view #manage-dialog,.hub-ui.files-view #share-dialog {padding:20px}
+    }
+    #folder-locked {padding:32px 24px;border:1px solid var(--qt-line);border-radius:12px;background:var(--qt-rail);text-align:center}
+    #folder-locked h2 {margin:0 0 8px}
+    #folder-locked p {color:var(--qt-muted);margin:0 0 20px}
+    #folder-password-dialog {width:min(460px,calc(100% - 24px))}
+    #folder-password-fields {display:grid;gap:16px;border:0;padding:0;margin:0;min-width:0}
+    #folder-password-fields label {display:grid;gap:6px}
+    #folder-password-fields input {width:100%;padding:8px 12px;border:1px solid var(--qt-control-line);border-radius:8px;background:var(--qt-surface);color:var(--qt-ink)}
+    #folder-password-help,#manage-protection-hint {font-size:14px;color:var(--qt-muted)}
+    #folder-password-error {color:var(--danger);margin:0;overflow-wrap:anywhere}
+    #folder-password-error:empty {display:none}
+    #folder-password-fields .actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+  </style>
+  <link rel="stylesheet" href="/hub-ui.css">
+</head>
+<body class="hub-ui files-view" data-hub-list>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="file-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h6"/></symbol>
+    <symbol id="folder-icon" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="lock-icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="upload-icon" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>
+  </svg>
+  <div class="files-layout">
+    <aside class="folder-sidebar" aria-label="Files folders">
+      <header>
+        <h2>Folders</h2>
+        <button class="folder-toggle" id="folder-toggle" type="button" aria-controls="folders" aria-expanded="false">Folders</button>
+        <button id="new-folder" type="button" disabled>New folder</button>
+      </header>
+      <ul id="folders" aria-label="Folder hierarchy"></ul>
+      <div class="storage"><label for="storage-meter">Storage usage</label><meter id="storage-meter" min="0" max="5368709120" value="0"></meter><p class="secondary" id="usage"></p></div>
+    </aside>
+    <main>
+      <header class="files-heading"><div><h1>Files</h1><p id="folder-title">Root</p></div>
+        <div class="upload-actions">
+          <button id="paste-files" type="button" disabled>Paste</button>
+          <button class="primary" id="upload" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#upload-icon"></use></svg>Upload files</button>
+        </div>
+      </header>
+      <div class="file-tools">
+        <button id="edit-folder" type="button" hidden>Edit folder</button>
+        <button id="folder-protection" type="button" hidden>Set password</button>
+        <button id="lock-folder" type="button" hidden>Lock folder</button>
+        <select id="tag-filter" aria-label="Filter files by tag" disabled><option value="">All tags</option></select>
+        <input id="picker" type="file" multiple hidden>
+      </div>
+      <div id="selection-bar" class="selection-bar" hidden><span id="selection-count"></span><button class="danger" id="delete-selected" type="button">Delete selected</button></div>
+      <p id="status" role="status">Loading files…</p>
+      <section id="folder-locked" hidden aria-labelledby="folder-locked-heading">
+        <h2 id="folder-locked-heading">This folder is locked</h2>
+        <p>Enter its password to access files and subfolders for this sign-in session.</p>
+        <button class="primary" id="unlock-folder" type="button">Unlock folder</button>
+      </section>
+      <table id="files-table" class="files-table" aria-label="Stored files"><colgroup><col><col class="date-column"><col class="size-column"><col class="tags-column"><col class="actions-column"></colgroup><thead><tr><th scope="col">Name</th><th scope="col">Date added</th><th scope="col">Size</th><th scope="col">Tags</th><th scope="col" aria-label="Actions">⋯</th></tr></thead><tbody id="files"></tbody></table>
+    </main>
+  </div>
+  <dialog id="paste-dialog" aria-labelledby="paste-heading">
+    <h2 id="paste-heading">Paste files</h2>
+    <p id="paste-help" role="status">Touch and hold the field, then choose Paste. On desktop, use Ctrl+V or ⌘V.</p>
+    <textarea id="paste-target" rows="2" aria-label="Paste files here" aria-describedby="paste-help" placeholder="Paste files here" autofocus></textarea>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </dialog>
+  <dialog id="folder-password-dialog" aria-labelledby="folder-password-title">
+    <h2 id="folder-password-title">Set folder password</h2>
+    <p id="folder-password-help"></p>
+    <form id="folder-password-form">
+      <fieldset id="folder-password-fields">
+        <label id="folder-current-label">Current password <input id="folder-current-password" type="password" autocomplete="current-password" maxlength="1024"></label>
+        <label id="folder-new-label">Password <input id="folder-new-password" type="password" autocomplete="new-password" maxlength="1024"></label>
+        <label id="folder-confirm-label">Confirm password <input id="folder-confirm-password" type="password" autocomplete="new-password" maxlength="1024"></label>
+        <p id="folder-password-error" role="status"></p>
+        <div class="actions"><button id="remove-folder-password" class="danger" type="button" hidden>Remove password</button><button id="cancel-folder-password" type="button">Cancel</button><button id="save-folder-password" class="primary" type="submit">Save password</button></div>
+      </fieldset>
+    </form>
+  </dialog>
+  <dialog id="manage-dialog" aria-labelledby="manage-title">
+    <h2 id="manage-title"></h2>
+    <form id="manage-form">
+      <fieldset id="manage-fields">
+        <label>Name <input id="manage-name" type="text" required maxlength="255"></label>
+        <label>Folder <select id="manage-parent"></select></label>
+        <p id="manage-protection-hint">Moving out of a protected folder removes inherited protection. Moving into one revokes public links.</p>
+        <label id="manage-tags-field">Tags <textarea id="manage-tags" rows="3" placeholder="One tag per line"></textarea></label>
+        <p id="manage-error" role="status"></p>
+        <div class="manage-actions">
+          <button class="danger" id="manage-delete" type="button" hidden>Delete folder</button>
+          <button id="manage-cancel" type="button">Cancel</button>
+          <button class="primary" id="manage-save" type="submit">Save</button>
+        </div>
+      </fieldset>
+    </form>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <h2 id="share-title">Share file</h2>
+    <p id="share-file-name"></p>
+    <div id="share-url-label" hidden><label for="share-url">Public link</label><div id="share-url-row"><input id="share-url" readonly><button id="copy-share" type="button">Copy</button></div></div>
+    <form id="share-form">
+      <label>Password (optional)<input id="share-password" type="password" autocomplete="new-password"></label>
+      <p id="share-password-help">Leave empty for an open link. Saving an empty password for an existing link clears its password without changing the URL.</p>
+      <p id="share-error" role="status"></p>
+      <div class="share-dialog-actions"><button class="danger" id="revoke-share" type="button" hidden>Revoke link</button><button type="button" id="close-share">Close</button><button class="primary" id="save-share" type="submit">Create link</button></div>
+    </form>
+  </dialog>
+  <dialog id="file-preview" aria-labelledby="preview-title">
+    <header class="preview-bar">
+      <h2 id="preview-title"></h2>
+      <a id="preview-download" download>Download</a>
+      <form method="dialog"><button type="submit" autofocus>Close</button></form>
+    </header>
+    <div id="pdf-controls" hidden>
+      <button id="pdf-back" type="button">Previous</button>
+      <span id="pdf-page" aria-live="polite"></span>
+      <button id="pdf-next" type="button">Next</button>
+    </div>
+    <p id="preview-status" role="status"></p>
+    <div id="preview-body"></div>
+  </dialog>
+</body>
+</html>

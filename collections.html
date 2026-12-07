@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collections</title>
+  <script src="workspace.js" defer></script>
+  <script src="collections.js" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--qt-surface, #fff); color: var(--qt-ink, #1e293b); font: 14px/1.5 system-ui, sans-serif; }
+    main { width: min(100%, 76rem); margin: auto; padding: 20px 16px 40px; overflow-wrap: anywhere; }
+    h1 { margin: 0 0 12px; font-size: 1.4rem; }
+    a { color: var(--qt-accent, #0f766e); }
+    .back { display: inline-flex; align-items: center; min-height: 44px; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    form { display: grid; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--qt-line); }
+    #filters { display: grid; gap: 8px; }
+    #filters:empty { display: none; }
+    .query-row { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+    .query-row label { display: grid; flex: 1 0 10rem; min-width: 0; gap: 4px; color: var(--qt-muted); }
+    input, select, button { font: inherit; min-height: var(--qt-control, 32px); }
+    input, select { width: 100%; min-width: 0; padding: 4px 8px; border: 1px solid var(--qt-control-line); border-radius: var(--qt-radius); background: var(--qt-surface); color: var(--qt-ink); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--qt-control-line); border-radius: var(--qt-radius); background: var(--qt-surface); color: var(--qt-ink); cursor: pointer; }
+    .btn.primary { background: var(--qt-accent-solid); color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: var(--qt-accent-solid-hover); }
+    button:disabled { opacity: .5; cursor: default; }
+    #status { color: var(--qt-muted); }
+    #status.error { color: light-dark(#9f2440, #ffb3c4); }
+    #record-results { container-type: inline-size; }
+    #record-hint { margin: 0 0 12px; color: var(--qt-muted); font: var(--caption); }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+    th, td { padding: 8px 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--qt-line); }
+    th { background: var(--qt-rail); }
+    .detail-column { width: 7rem; }
+    .record-preview { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: var(--qt-hover); }
+    #cards { display: none; }
+    .card { display: grid; gap: 6px; width: 100%; text-align: start; background: var(--qt-surface); color: inherit; border: 1px solid var(--qt-line); border-radius: var(--qt-radius); padding: 10px; cursor: pointer; }
+    .card:hover { background: var(--qt-hover); }
+    .card-field { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; }
+    .card-label { font-weight: 600; }
+    .card-detail { justify-self: end; color: var(--qt-accent); font: var(--label); }
+    #paging { margin-top: 12px; }
+    dialog { width: min(42rem, calc(100% - 24px)); max-height: 85dvh; border: 1px solid var(--qt-line); border-radius: var(--qt-radius); background: var(--qt-surface); color: var(--qt-ink); }
+    dialog::backdrop { background: #0f172a70; }
+    dialog header { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    dialog h2 { margin: 0; font-size: 1rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--qt-rail); padding: 10px; }
+    @container (max-width: 43rem) {
+      #results-table { display: none; }
+      #cards:not([hidden]) { display: grid; gap: 8px; }
+    }
+    @media (max-width: 48rem) {
+      main { padding: 12px 12px 32px; }
+      .query-row label { flex-basis: 8rem; }
+    }
+  </style>
+<link rel="stylesheet" href="/hub-ui.css">
+</head>
+<body class="hub-ui" data-hub-list>
+  <main>
+    <a class="back" href="/collections.html" hidden id="back">← All collections</a>
+    <header><h1 id="heading">Collections</h1></header>
+    <ul class="card-grid" id="collection-list" aria-label="Collections" hidden></ul>
+    <form id="query" hidden>
+      <div id="filters"></div>
+      <div class="query-row">
+        <button class="btn" id="add-filter" type="button">Add filter</button>
+        <label>Sort by <select id="sort"></select></label>
+        <label>Direction <select id="direction"><option value="">Ascending</option><option value="-">Descending</option></select></label>
+      </div>
+      <div class="query-row">
+        <button class="btn primary" type="submit">Apply</button>
+        <button class="btn" id="reset" type="button">Reset</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <div id="record-results" hidden>
+      <p id="record-hint">Open Details to see every field and its full value.</p>
+      <div id="results-table">
+        <table aria-label="Collection records" aria-describedby="record-hint"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <ul id="cards" aria-label="Collection records" aria-describedby="record-hint"></ul>
+    </div>
+    <nav class="query-row" id="paging" aria-label="Record pages" hidden>
+      <button class="btn" id="previous" type="button">Previous</button>
+      <button class="btn" id="next" type="button">Next</button>
+    </nav>
+  </main>
+  <dialog id="record" aria-labelledby="record-heading">
+    <header><h2 id="record-heading">Record JSON</h2><button class="btn" id="close-record" type="button">Close</button></header>
+    <section id="run-response" aria-labelledby="run-response-heading" hidden>
+      <h3 id="run-response-heading">Response body</h3>
+      <p id="run-response-note" hidden></p>
+      <pre id="run-response-body" hidden></pre>
+    </section>
+    <pre id="json"></pre>
+  </dialog>
+</body>
+</html>

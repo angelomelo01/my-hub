@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notebook · My Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js" defer></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css">
+  <script src="markdown-renderer.js" defer></script>
+  <script src="notebook.js" defer></script>
+  <style>
+    :root {
+      --ink: var(--qt-ink, #1e293b);
+      --muted: var(--qt-muted, #526172);
+      --line: var(--qt-line, #dce3e8);
+      --teal: var(--qt-accent, #0f766e);
+      --selected: var(--qt-selected, #e6f4f1);
+      --hover: var(--qt-hover, #edf2f4);
+      --rail: var(--qt-rail, #f7f9fa);
+      --control: var(--qt-control, 32px);
+      --radius: var(--qt-radius, 4px);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: light-dark(#fff, #171c22); color: var(--ink); font: 13px/1.5 system-ui, sans-serif; }
+    a { color: var(--teal); }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button, select { min-height: var(--control); border: 0; background: transparent; padding: 0 8px; border-radius: var(--radius); }
+    button, summary { cursor: pointer; }
+    button:hover:not(:disabled), summary:hover { background: var(--hover); }
+    button:disabled { cursor: default; opacity: .5; }
+    :focus-visible { outline: 1px solid var(--teal); outline-offset: 1px; }
+    .icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-button { display: inline-grid; place-items: center; min-width: var(--control); min-height: var(--control); padding: 0; }
+    .layout { display: grid; grid-template-columns: 208px minmax(0, 1fr); height: var(--qt-height, 100dvh); }
+    .layout.notes-collapsed { grid-template-columns: 60px minmax(0, 1fr); }
+    .explorer { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--rail); border-right: 1px solid var(--line); }
+    .list-header, .toolbar, .list-actions, .toolbar-actions { display: flex; align-items: center; }
+    .list-header, .toolbar { min-height: 40px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+    .list-header { justify-content: space-between; }
+    .list-header h1 { font-size: 13px; font-weight: 650; margin: 0 0 0 4px; }
+    .list-header .notes-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 0 6px; }
+    .notes-toggle .chevron { width: 12px; height: 12px; }
+    .notes-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .tree { padding: 8px 4px; min-height: 0; overflow: auto; scrollbar-width: thin; }
+    .tree ul { list-style: none; margin: 0; padding-inline-start: 8px; }
+    .tree > ul { padding: 0; }
+    .tree li { position: relative; min-width: 0; }
+    .tree summary::-webkit-details-marker, .menu summary::-webkit-details-marker { display: none; }
+    .tree .entry { display: flex; width: 100%; height: 28px; min-height: 28px; align-items: center; gap: 6px; text-align: start; border-radius: var(--radius); padding: 0 6px; list-style: none; }
+    .entry-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tree .file { padding-inline-start: 18px; }
+    .tree .folder-entry { padding-inline-end: 30px; }
+    .tree .chevron { width: 10px; height: 10px; }
+    .tree details[open] > summary .chevron { transform: rotate(90deg); }
+    .tree .entry[aria-current] { background: var(--selected); color: var(--teal); }
+    .tree .folder-edit { position: absolute; inset: 0 0 auto auto; min-height: 28px; min-width: 28px; opacity: 0; }
+    .tree li:has(> details > summary:hover) > .folder-edit, .tree .folder-edit:is(:hover, :focus-visible, [aria-current]) { opacity: 1; }
+    main, .editor { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .editor { flex: 1; margin: 0; padding: 0; border: 0; }
+    .toolbar { justify-content: space-between; gap: 4px; }
+    .toolbar-actions { flex: none; gap: 4px; }
+    .folder { display: flex; align-items: center; gap: 6px; min-width: 0; text-align: start; color: var(--muted); }
+    .mode { display: flex; }
+    .mode button { border-radius: 0; min-height: 39px; border-bottom: 2px solid transparent; padding: 0 8px; color: var(--muted); }
+    .mode button[aria-pressed="true"] { border-bottom-color: var(--teal); color: var(--ink); font-weight: 650; }
+    #save { background: var(--qt-accent-solid); color: #fff; border-color: var(--qt-accent); }
+    #save:hover:not(:disabled) { background: var(--qt-accent-solid-hover); }
+    .toolbar-actions .btn { min-height: var(--control); }
+    #export-dialog {
+      width: min(calc(100% - 32px), 90rem); max-width: none; height: min(90dvh, 60rem); max-height: none;
+      padding: 0; overflow: hidden; background: var(--qt-surface);
+    }
+    .export-layout { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+    .export-layout > header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line);
+    }
+    .export-layout h2 { margin: 0; }
+    #export-frame { width: 100%; height: 100%; border: 0; }
+    #export-loading { padding: 12px; margin: 0; }
+
+    .status { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .status.error { color: light-dark(#9f2440, #eba5b5); }
+    #status[data-dirty] { color: var(--teal); }
+    .document { width: 100%; align-self: center; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: clamp(20px, 3vw, 42px) clamp(20px, 4vw, 64px) 0; font-size: 16px; }
+    #title { width: 100%; padding: 0; border: 0; background: transparent; font-size: clamp(1.45rem, 3vw, 1.8rem); font-weight: 650; line-height: 1.2; letter-spacing: -.03em; }
+    .note-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 4px 0 12px; }
+    .note-meta > :empty { display: none; }
+    .edited { color: var(--muted); font-size: 12px; }
+    .note-meta p { margin: 0; }
+    .empty-status { margin: 20px; }
+    details.menu { position: relative; }
+    .menu summary { list-style: none; border-radius: var(--radius); }
+    .menu-items { position: absolute; z-index: 2; inset-inline-end: 0; top: calc(100% + 4px); min-width: max-content; padding: 4px; background: light-dark(#fff, #171c22); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 4px 12px #1e293b14; }
+    .menu-items button { display: block; width: 100%; text-align: start; }
+    .writing { display: flex; flex: 1; min-width: 0; min-height: 0; }
+    .writing.live { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .writing.live .preview { border-inline-start: 1px solid var(--line); padding-inline-start: 16px; }
+    .editor-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .editor-tools button { font-size: 14px; min-height: var(--control); }
+    .editor-zoom { display: inline-flex; align-items: center; }
+    .editor-zoom button { min-width: 44px; font-variant-numeric: tabular-nums; }
+    textarea, .preview { width: 100%; min-width: 0; min-height: 0; margin: 0; border: 0; padding: 4px 0 20px; background: transparent; font: 1rem/1.65 system-ui, sans-serif; overflow: auto; overflow-wrap: anywhere; }
+    #text { resize: none; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: var(--editor-font-size, 16px); touch-action: pan-x pan-y; }
+    #text:focus-visible { outline: 1px solid var(--qt-control-line, #778898); outline-offset: -1px; }
+    .preview:focus-visible { outline-offset: -1px; }
+    .preview > :first-child { margin-top: 0; }
+    .preview :is(pre, code) { font-family: ui-monospace, monospace; }
+    .preview :is(pre, table) { max-width: 100%; overflow: auto; }
+    :root[data-qt-theme="dark"] .preview .hljs { color: var(--ink); background: var(--rail); }
+    :root[data-qt-theme="dark"] .preview .hljs span { color: inherit; }
+    .preview pre { padding: 8px; background: var(--rail); border-radius: var(--radius); }
+    .preview table { display: block; border-collapse: collapse; }
+    .preview :is(td, th) { padding: 4px 8px; border: 1px solid var(--line); }
+    .preview blockquote { margin-inline: 0; border-left: 2px solid var(--line); padding-left: 12px; color: var(--muted); }
+    .preview img { max-width: 100%; height: auto; }
+    .preview .task { list-style: none; }
+    .task-box::before { content: '☐'; margin-right: .4em; }
+    .task-box.checked::before { content: '☑'; }
+    .preview .page-break { border-top: 1px dashed var(--line); margin-block: 24px; }
+    dialog { width: min(400px, calc(100% - 32px)); padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); }
+    dialog::backdrop { background: #1e293b55; }
+    dialog h2 { margin: 0 0 8px; font-size: 16px; }
+    dialog select { width: 100%; margin-bottom: 12px; border: 1px solid var(--line); }
+    .primary { background: var(--qt-accent-solid, #0f766e); color: white; }
+    .primary:hover:not(:disabled) { background: var(--qt-accent-solid-hover, #115e59); }
+    #locked-note h2 { margin: 0; font-size: 20px; }
+    #locked-note p { margin: 4px 0 12px; color: var(--muted); }
+    #protection-form label { display: grid; gap: 4px; margin-bottom: 8px; }
+    #protection-form input { min-height: 32px; width: 100%; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; }
+    #protection-error { color: light-dark(#9f2440, #ffb3c4); }
+    #protection-error:empty { display: none; }
+    @media (hover: none) { .tree .folder-edit { opacity: 1; } }
+    @media (width > 48rem) {
+      .notes-collapsed :is(.notes-label, .list-actions) { display: none; }
+      .notes-collapsed .list-header h1 { margin: 0; }
+      .notes-collapsed .notes-toggle { justify-content: center; width: 34px; }
+    }
+    @media (max-width: 48rem) {
+      .layout, .layout.notes-collapsed { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+      .explorer { max-height: 32dvh; border-right: 0; }
+      .notes-toggle[aria-expanded="true"] .chevron { transform: rotate(-90deg); }
+      .notes-toggle[aria-expanded="false"] .chevron { transform: rotate(90deg); }
+      .writing.live { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .writing.live .preview { border-inline-start: 0; border-block-start: 1px solid var(--line); padding: 8px 0 20px; }
+      .tree .entry, .tree .folder-edit { min-height: 36px; }
+      .document { padding: 12px 12px 0; }
+      .toolbar { flex-wrap: wrap; padding-block: 4px; }
+      .toolbar-actions { flex-wrap: wrap; max-width: 100%; }
+      #export-dialog { width: calc(100% - 12px); height: 94dvh; }
+
+      dialog select { font-size: 1rem; }
+    }
+    .notebook-page {--control:44px;--radius:8px;font-size:15px}
+    .notebook-page :is(.tree .entry,.tree .folder-edit,.mode button,.toolbar button,dialog input,dialog select) {min-height:44px}
+    .notebook-page :is(.folder-edit,.icon-button) {min-width:44px}
+    .notebook-page .tree .folder-entry {padding-inline-end:48px}
+    .notebook-page .list-header h1,.notebook-page dialog h2 {font-size:18px}
+    .notebook-page .document {padding-inline:clamp(16px,4vw,48px)}
+    .notebook-page .empty-status {text-align:center}
+    .notebook-page :is(.status,.edited) {font-size:13px}
+    .notebook-page .danger {color:light-dark(#a52638,#ffacb7)}
+    .notebook-page dialog {background:var(--qt-surface);max-height:90dvh;overflow:auto}
+    @media(max-width:48rem) {
+      .notebook-page .toolbar-actions {flex:1 1 auto;gap:4px}
+      .notebook-page .toolbar {padding:4px 8px}
+    }
+
+    .notebook-page {font-size:16px}
+    .notebook-page .explorer {background:var(--qt-surface);padding:12px 8px}
+    .notebook-page .list-header {padding:4px 4px 12px;border:0;gap:8px;flex-wrap:wrap}
+    .notebook-page .tree {padding:8px 0}
+    .notebook-page .tree .entry {height:44px;padding-block:8px}
+    .notebook-page .toolbar {min-height:72px;padding:12px 24px;gap:12px;flex-wrap:wrap}
+    .notebook-page .toolbar-actions {gap:8px;flex-wrap:wrap}
+    .notebook-page .document {padding-top:32px}
+    .notebook-page .mode {padding:3px;background:var(--qt-rail);border-radius:8px;gap:2px}
+    .notebook-page .mode button {border:0;border-radius:6px;font-size:14px;padding:0 12px}
+    .notebook-page .mode button[aria-pressed="true"] {background:var(--qt-selected);color:var(--qt-accent)}
+    .notebook-page .menu-items {padding:6px;border-radius:10px;box-shadow:0 8px 28px #10243a1f}
+    .notebook-page .menu-items button {min-height:44px;padding:0 12px}
+    .notebook-page dialog {padding:24px;border-radius:12px;box-shadow:0 24px 80px #10243a33}
+    .notebook-page :is(.status,.edited) {font-size:14px}
+    @media(max-width:48rem) {
+      .notebook-page .explorer {padding:4px 8px}
+      .notebook-page .list-header {padding:0 0 4px}
+      .notebook-page .toolbar {padding:8px 12px;gap:8px}
+      .notebook-page .toolbar-actions {gap:4px}
+      .notebook-page .document {padding-top:20px}
+    }
+  </style>
+  <script src="workspace.js" defer></script>
+</head>
+<body class="notebook-page">
+  <svg class="icon-library" aria-hidden="true">
+    <symbol id="nb-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="nb-folder" viewBox="0 0 24 24"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l2 3h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2Z"/></symbol>
+    <symbol id="nb-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h6"/></symbol>
+    <symbol id="nb-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="nb-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="nb-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="nb-edit" viewBox="0 0 24 24"><path d="m16 4 4 4M4 20l4-1 13-13-3-3L5 16Z"/></symbol>
+  </svg>
+  <div class="layout" id="notebook-layout">
+    <aside class="explorer" aria-label="Notebook list">
+      <div class="list-header">
+        <h1><button class="notes-toggle" id="notes-toggle" type="button" aria-label="Notes and folders" aria-controls="tree" aria-expanded="true"><span class="notes-label">Notes</span><svg class="icon chevron" aria-hidden="true"><use href="#nb-chevron"></use></svg></button></h1>
+        <div class="list-actions">
+          <button id="new-note" class="icon-button" type="button" aria-label="New note" title="New note" disabled><svg class="icon" aria-hidden="true"><use href="#nb-plus"></use></svg></button>
+          <details class="menu">
+            <summary class="icon-button" aria-label="Notebook actions" title="Notebook actions"><svg class="icon" aria-hidden="true"><use href="#nb-more"></use></svg></summary>
+            <div class="menu-items"><button id="new-folder" type="button" disabled>New folder</button></div>
+          </details>
+        </div>
+      </div>
+      <nav id="tree" class="tree" aria-label="Notes and folders"></nav>
+    </aside>
+    <main>
+      <p class="status empty-status" id="empty-status" role="status">Loading notebook…</p>
+      <fieldset class="editor" id="editor" aria-label="Note editor" hidden>
+        <header class="toolbar">
+          <button class="folder" id="folder-path" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#nb-folder"></use></svg><span id="folder-label" class="entry-label">Notebook root</span></button>
+          <div class="toolbar-actions">
+            <div class="mode" id="mode" role="group" aria-label="Note view">
+              <button id="write-mode" type="button" aria-pressed="true">Write</button>
+              <button id="preview-mode" type="button" aria-pressed="false">Preview</button>
+              <button id="live-mode" type="button" aria-pressed="false">Live preview</button>
+            </div>
+            <button id="open-export" class="btn" type="button" aria-haspopup="dialog">Export</button>
+            <button class="primary" id="save" type="button">Save</button>
+            <details class="menu" id="note-menu">
+              <summary class="icon-button" aria-label="Note actions" title="Note actions"><svg class="icon" aria-hidden="true"><use href="#nb-more"></use></svg></summary>
+              <div class="menu-items">
+                <button id="save-as-file" type="button">Save as file</button>
+                <button id="note-details" type="button">Note details</button>
+                <button id="protect-note" type="button">Protect with password…</button>
+                <button id="lock-note" type="button" hidden>Lock note</button>
+                <button class="danger" id="remove" type="button">Delete</button>
+              </div>
+            </details>
+          </div>
+        </header>
+        <div class="document" id="document">
+          <input id="title" type="text" maxlength="160" aria-label="Title" placeholder="Untitled">
+          <div class="note-meta">
+            <time id="edited" class="edited" hidden></time>
+            <p id="status" class="status" role="status"></p>
+          </div>
+          <div class="editor-tools" id="editor-tools" hidden>
+            <button class="btn" id="insert-timestamp" type="button">Insert date &amp; time</button>
+            <div class="editor-zoom" role="group" aria-label="Editor text size">
+              <button id="zoom-out" type="button" aria-label="Decrease editor text size" title="Decrease editor text size">−</button>
+              <button id="zoom-reset" type="button" aria-label="Reset editor text size" title="Reset editor text size">100%</button>
+              <button id="zoom-in" type="button" aria-label="Increase editor text size" title="Increase editor text size">+</button>
+            </div>
+          </div>
+          <div class="writing" id="note-fields" hidden>
+            <textarea id="text" aria-label="Markdown" aria-description="Tab inserts four spaces. Press Escape then Tab to move to the next control." wrap="soft" spellcheck="false" placeholder="Write your note in Markdown…"></textarea>
+            <section class="preview" id="preview" aria-label="Markdown preview" tabindex="0" hidden></section>
+          </div>
+        </div>
+        <section class="document" id="locked-note" hidden>
+          <h2>Protected note</h2>
+          <p>Enter the note password to read or edit it.</p>
+          <div><button class="primary" id="unlock-note" type="button">Unlock note</button></div>
+        </section>
+      </fieldset>
+    </main>
+  </div>
+  <dialog id="export-dialog" aria-labelledby="export-heading">
+    <div class="export-layout">
+      <header><h2 id="export-heading">Export note</h2><button id="close-export" class="btn" type="button" autofocus>Close</button></header>
+      <p id="export-loading" role="status">Loading the export workspace…</p>
+      <iframe id="export-frame" title="Markdown export workspace" allow="clipboard-write 'self'" hidden></iframe>
+    </div>
+  </dialog>
+  <dialog id="folder-picker" aria-labelledby="folder-picker-title">
+    <h2 id="folder-picker-title">Move to folder</h2>
+    <form method="dialog">
+      <select id="parent" aria-label="Destination folder"></select>
+      <button value="cancel">Cancel</button>
+      <button class="primary" value="apply">Select folder</button>
+    </form>
+  </dialog>
+  <dialog id="protection-dialog" aria-labelledby="protection-heading">
+    <h2 id="protection-heading">Protect note</h2>
+    <form id="protection-form">
+      <label>Password <input id="protection-password" type="password" required></label>
+      <label id="protection-repeat-label">Confirm password <input id="protection-repeat" type="password" autocomplete="new-password"></label>
+      <p id="attachment-protection-help" hidden>Images already in Files stay separate from the encrypted note.</p>
+      <p id="protection-help">Keep this password somewhere safe. It cannot be recovered.</p>
+      <p id="protection-error" role="status"></p>
+      <button id="protection-cancel" type="button">Cancel</button>
+      <button id="protection-submit" class="primary" type="submit">Protect note</button>
+    </form>
+  </dialog>
+  <dialog id="details" aria-labelledby="details-title">
+    <h2 id="details-title">Note details</h2>
+    <p id="created"></p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To Do</title>
+  <script src="workspace.js" defer></script>
+  <script src="todos.js" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--qt-surface, #fff); color: var(--qt-ink, #1e293b); font: 13px/1.5 system-ui, sans-serif; }
+    main { width: min(100%, 760px); margin-inline: auto; padding: 20px 16px 40px; }
+    h1 { margin: 0 0 12px; font-size: 20px; letter-spacing: -.02em; }
+    h2 { font-size: 14px; margin: 16px 0 4px; }
+    fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+    input, textarea, button { font: inherit; color: inherit; }
+    input:not([type="checkbox"]), textarea { min-height: 32px; width: 100%; padding: 4px 8px; background: var(--qt-surface, #fff); border: 1px solid var(--qt-control-line, #bcc9d0); border-radius: var(--qt-radius, 4px); }
+    textarea { resize: vertical; }
+    button { min-height: var(--qt-control, 32px); padding: 0 8px; border: 0; background: transparent; border-radius: 4px; cursor: pointer; }
+    button:hover:not(:disabled) { background: var(--qt-hover, #edf2f4); }
+    button:disabled { cursor: default; opacity: .65; }
+    #save-task { background: var(--qt-accent-solid, #0f766e); color: #fff; }
+    #save-task:hover:not(:disabled) { background: var(--qt-accent-solid-hover, #115e59); }
+    .task-form { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--qt-line, #dce3e8); }
+    label { display: grid; gap: 4px; color: var(--qt-muted, #526172); }
+    label input, label textarea { color: var(--qt-ink, #1e293b); }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: start; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--qt-line, #dce3e8); }
+    li input { margin: 8px 0 0; justify-self: center; accent-color: var(--qt-accent-solid, #0f766e); }
+    li div { min-width: 0; overflow-wrap: anywhere; }
+    li strong { display: block; padding: 5px 0; font-weight: 600; }
+    #done-list strong { text-decoration: line-through; color: var(--qt-muted, #526172); }
+    .notes { white-space: pre-wrap; margin: 0 0 6px; }
+    .notes, #todo-status, #todo-empty { color: var(--qt-muted, #526172); overflow-wrap: anywhere; }
+    #todo-status:empty { display: none; }
+    .actions { display: flex; gap: 4px; flex-wrap: wrap; }
+    @media (max-width: 36rem) {
+      main { padding: 12px 12px 32px; }
+      input:not([type="checkbox"]), textarea { font-size: 16px; }
+      button { min-height: 36px; }
+    }
+  </style>
+  <link rel="stylesheet" href="/hub-ui.css">
+</head>
+<body class="hub-ui todos-view" data-hub-list>
+  <main>
+    <header><h1>To Do</h1></header>
+    <p id="todo-status" role="status">Loading tasks…</p>
+    <fieldset id="todo-controls" disabled>
+      <form id="todo-form" class="task-form">
+        <label>Task <input id="todo-title" maxlength="160" required placeholder="What needs doing?"></label>
+        <label>Notes <textarea id="todo-notes" rows="2" maxlength="10000"></textarea></label>
+        <div class="actions">
+          <button class="primary" id="save-task" type="submit">Add task</button>
+          <button id="cancel-task" type="button" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <h2>Open</h2>
+      <p id="todo-empty" hidden>No open tasks.</p>
+      <ul id="open-list"></ul>
+      <section id="todo-done" hidden>
+        <h2>Completed</h2>
+        <ul id="done-list"></ul>
+      </section>
+    </fieldset>
+  </main>
+</body>
+</html>

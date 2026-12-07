@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="{{name}}">
+<link rel="apple-touch-icon" href="{{icon}}"><title>{{name}}</title><style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#171c22;color:#e3eaf1}main{max-width:32rem;margin:12vh auto;padding:16px}h1{overflow-wrap:anywhere;font-size:1.5rem}
+button{min-height:44px;font:600 15px/1.4 system-ui;cursor:pointer;border:0;border-radius:8px;background:#0f766e;color:white;padding:12px 24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:2px solid #69d7c8;outline-offset:2px}
+h1{line-height:1.25;font-weight:650;letter-spacing:-.035em}
+pre:not(:empty){padding:12px 16px;border-radius:8px;border:1px solid #45515d;background:#1d242b}
+[role=status]{color:#a0aebb}
+</style></head><body data-hub-shell><main data-confirm="{{confirm}}"><h1>{{name}}</h1><button id="run">Run</button><p role="status"></p><pre></pre></main>
+<script>
+const run = document.querySelector('#run'), statusLine = document.querySelector('[role=status]'), output = document.querySelector('pre');
+async function execute() {
+  if (run.disabled) return;
+  run.disabled = true;
+  statusLine.textContent = 'Running…';
+  output.textContent = '';
+  try {
+    const id = location.pathname.split('/').pop();
+    const response = await fetch('/api/shortcuts/'+id+'/run',{method:'POST'});
+    if (response.status === 401) { location.replace('/sign-in?next='+encodeURIComponent(location.pathname)); return; }
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error || 'Run failed.');
+    statusLine.textContent = 'HTTP '+result.status;
+    output.textContent = result.body.slice(0,4000)+(result.body.length>4000 || result.truncated?'…':'');
+  } catch (error) { statusLine.textContent = error.message; }
+  finally { run.disabled = false; run.textContent = 'Run again'; }
+}
+run.onclick = execute;
+if (document.querySelector('main').dataset.confirm === 'false') {
+  if (document.prerendering) document.addEventListener('prerenderingchange', execute, {once:true});
+  else execute();
+}
+</script></body></html>

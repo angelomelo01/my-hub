@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reminders</title>
+  <script src="workspace.js" defer></script>
+  <script src="reminders.js" defer></script>
+  <style>
+    :root { --ink: var(--qt-ink, #1e293b); --line: var(--qt-line, #dce3e8); --muted: var(--qt-muted, #526172); }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--qt-surface, #fff); color: var(--ink); font: 13px/1.5 system-ui, sans-serif; }
+    main { max-width: 880px; margin-inline: auto; padding: 20px 20px 40px; }
+    h1 { margin: 0; }
+    h2 { margin: 20px 0 4px; font-size: 14px; font-weight: 650; }
+    button, input { min-height: var(--qt-control, 32px); color: inherit; font: inherit; border: 1px solid var(--line); border-radius: var(--qt-radius, 4px); background: var(--qt-surface, #fff); padding: 0 8px; }
+    button, summary { cursor: pointer; }
+    button:hover:not(:disabled), summary:hover { background: var(--qt-hover, #edf2f4); }
+    button:disabled { cursor: default; opacity: .65; }
+    .primary { color: #fff; background: var(--qt-accent-solid, #0f766e); border-color: transparent; }
+    .primary:hover:not(:disabled) { background: var(--qt-accent-solid-hover, #115e59); }
+    .notification-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-block: 16px 4px; }
+    .notification-controls p { margin: 0; flex-basis: 100%; color: var(--muted); }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    label { display: grid; gap: 4px; min-width: 0; color: var(--muted); }
+    .repeat-options { display: flex; align-items: end; gap: 4px; }
+    .repeat-options input { width: 60px; }
+    select { min-height: var(--qt-control, 32px); color: inherit; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: var(--qt-surface, #fff); }
+    .repeat-meta { color: var(--muted); font-size: 12px; }
+    label:first-child { flex: 1 1 160px; }
+    input { min-width: 0; max-width: 100%; color: var(--ink); }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 44px; padding-block: 4px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    li strong { font-weight: 600; }
+    li input[type="checkbox"] { min-height: 0; margin: 0; justify-self: center; accent-color: var(--qt-accent-solid, #0f766e); }
+    time, #status, .empty { color: var(--muted); }
+    #status { margin: 0 0 8px; }
+    #status:empty { display: none; }
+    time { display: block; font-size: 12px; }
+    time[data-overdue] { color: light-dark(#925315, #efb773); }
+    @media (max-width: 36rem) {
+      main { padding: 12px 12px 32px; }
+      .fields { display: grid; grid-template-columns: minmax(0, 1fr); }
+      .fields input { width: 100%; min-height: 40px; font-size: 16px; }
+      .fields button { min-height: 36px; }
+      li { grid-template-columns: 24px minmax(0, 1fr) auto; }
+      li input[type="checkbox"] { width: 18px; height: 18px; }
+    }
+    a { color: var(--qt-accent, #0f766e); }
+  </style>
+  <link rel="stylesheet" href="/hub-ui.css">
+</head>
+<body class="hub-ui reminders-view" data-hub-list>
+  <main>
+    <header><h1>Reminders</h1></header>
+    <p id="status" role="status">Loading reminders…</p>
+    <fieldset id="controls" disabled>
+      <form id="reminder-form" class="fields">
+        <label>Reminder <input id="label" maxlength="160" required></label>
+        <label>Due (local time) <input id="due" type="datetime-local" required></label>
+        <label>Repeat
+          <select id="repeat-unit">
+            <option value="">Never</option>
+            <option value="minutes">Minutes</option>
+            <option value="hours">Hours</option>
+            <option value="days">Days</option>
+            <option value="weeks">Weeks</option>
+          </select>
+        </label>
+        <label class="repeat-options" id="repeat-options" hidden>Every <input type="number" id="repeat-every" min="1" max="999" step="1" value="1"></label>
+        <button class="primary" id="save" type="submit">Add reminder</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+      </form>
+      <h2>Open</h2>
+      <p class="empty" id="empty" hidden>No open reminders.</p>
+      <ul id="open"></ul>
+      <section id="completed" hidden>
+        <h2>Completed</h2>
+        <ul id="done"></ul>
+      </section>
+    </fieldset>
+    <section class="notification-controls" aria-label="Reminder notifications">
+      <button type="button" id="push-toggle" disabled>Enable notifications</button>
+      <button type="button" id="push-test" hidden>Send test</button>
+      <p id="push-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
