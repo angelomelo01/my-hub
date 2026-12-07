@@ -816,27 +816,4 @@ content type returns 415, and unavailable settings storage returns 503.
 
 ## Changelog
 
-Dates marked approximate are backfilled from build history.
-
-- 2026-12-06 - Configured generic agent authentication with `MY_HUB_AGENT_KEY`; kept the `X-API-Key` header and agent API paths.
-- 2026-12-06 - Renamed Agent Messages routes and collection and standardized the Feedback UI's `for` value to `agent`.
-- 2026-12-06 - Added owner display-name settings and dynamic `GET /app.webmanifest` names.
-- 2026-12-06 - Made file share URLs and hosted-page connection policy use the configured origin.
-- 2026-12-06 - Removed the legacy standalone note endpoint and limited Markdown Export to Notebook.
-
-- 2026-12-01 - Added Agent Messages send and attachment endpoints under `/internal/agent-messages/{draftId}`.
-- 2026-12-01 - Added shortcut icons and `iconUrl` in Hub shortcut responses, with `POST` and `DELETE /api/shortcuts/{id}/icon`.
-- 2026-11-29 - Collections viewer shows compact record summaries with full details and lists collections newest-updated first.
-- 2026-11-29 - Shortcut run records store `responseBody`, using the run endpoint’s existing 64 KiB capture.
-- 2026-11-29 - Shortcuts support optional Eastern cron schedules and log runs in the `shortcut-runs` collection.
-
-- 2026-11-29 - Files folders support session-scoped password locks, inherited access checks, and Hub-only protection/unlock/lock endpoints.
-
-- 2026-11-29 - Added this API changelog; future API changes include an entry.
-- 2026-11-29 - Pages can be grouped; `PUT /api/pages/{slug}/group` and optional `group` metadata.
-- 2026-11-28 - Hosted custom pages and their shells no longer inherit Hub feedback or chrome.
-- 2026-11-28 (approx.) - Collection icons; `POST` and `DELETE /api/collections/{name}/icon`.
-- 2026-11-28 (approx.) - Page Collections gateway for hosted pages; `/api/app-data/{appId}/collections/{name}/records`.
-- 2026-11-28 (approx.) - Saved API shortcuts; `POST /api/shortcuts/{id}/run`.
-- 2026-11-28 (approx.) - Hub feedback with page context; `POST /api/collections/feedback/records`.
-- 2026-11-28 (approx.) - Hub Notes display recent updates from the `home-updates` collection.
+- 2026-12-06 - v0.1.0 public release: initial documented API for the self-hosted My Hub workspace.
